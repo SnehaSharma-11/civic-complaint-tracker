@@ -1,0 +1,6 @@
+venv/
+database.db
+secret.key
+static/uploads/*
+!static/uploads/.gitkeep
+__pycache__/

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Manage users{% endblock %}
+{% block content %}
+<h1>Manage users</h1>
+<p class="lead">Give or remove admin access. Admins can see every complaint.</p>
+{% for u in users %}
+<div class="card row">
+  <div><strong>{{ u.name }}</strong><div class="meta">{{ u.email }}</div></div>
+  <span class="badge {{ 'Resolved' if u.role == 'admin' else 'Submitted' }}">{{ u.role }}</span>
+  {% if u.id != session.user_id %}
+  <form method="post" action="{{ url_for('set_role', uid=u.id) }}" style="margin-left:auto">
+    <input type="hidden" name="role" value="{{ 'citizen' if u.role == 'admin' else 'admin' }}">
+    <button>{{ 'Remove admin' if u.role == 'admin' else 'Make admin' }}</button>
+  </form>
+  {% else %}<span class="meta" style="margin-left:auto">This is you</span>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

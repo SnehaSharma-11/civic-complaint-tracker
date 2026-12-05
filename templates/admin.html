@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Complaints dashboard</h1>
+<p class="lead">All complaints from all users.</p>
+<div class="stats">
+  {% for s in statuses %}<div class="card stat"><b>{{ stats[s] }}</b>{{ s }}</div>{% endfor %}
+</div>
+<div class="card bars"><strong>Complaints by category</strong>
+  {% set mx = (by_cat|map(attribute='n')|max) if by_cat else 1 %}
+  {% for r in by_cat %}<div><span style="width:90px">{{ r.category }}</span>
+    <span class="b" style="width:{{ (r.n / mx * 220)|int }}px"></span> {{ r.n }}</div>{% endfor %}
+</div>
+<form class="card row" method="get">
+  <label>Category <select name="category"><option value="">All</option>
+    {% for c in categories %}<option {{ 'selected' if c == cat }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Status <select name="status"><option value="">All</option>
+    {% for s in statuses %}<option {{ 'selected' if s == st }}>{{ s }}</option>{% endfor %}</select></label>
+  <button>Apply filters</button>
+</form>
+{% for c in complaints %}
+<div class="card complaint {{ c.status|replace(' ','') }}">
+  <div class="row"><h3>#{{ c.id }} {{ c.title }}</h3>
+    <span class="badge {{ c.status|replace(' ','') }}">{{ c.status }}</span></div>
+  <div class="meta">{{ c.category }} · {{ c.location }} · by {{ c.user_name }} · {{ c.created_at }}</div>
+  <p>{{ c.description }}</p>
+  {% if c.photo %}<img src="{{ url_for('static', filename='uploads/' ~ c.photo) }}" alt="Photo for complaint {{ c.id }}">{% endif %}
+  <form class="inline" method="post" action="{{ url_for('update', cid=c.id) }}">
+    <input type="hidden" name="cat" value="{{ cat }}"><input type="hidden" name="st" value="{{ st }}">
+    <select name="status" aria-label="Status">{% for s in statuses %}<option {{ 'selected' if s == c.status }}>{{ s }}</option>{% endfor %}</select>
+    <input name="remarks" value="{{ c.remarks }}" placeholder="Remarks for the citizen" aria-label="Remarks">
+    <button>Save update</button>
+  </form>
+</div>
+{% else %}
+<div class="card empty"><p>No complaints match these filters.</p></div>
+{% endfor %}
+{% endblock %}

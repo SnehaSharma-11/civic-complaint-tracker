@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Report a problem{% endblock %}
+{% block content %}
+<h1>Report a problem</h1>
+<p class="lead">Tell us what's wrong and where. You can follow it afterwards.</p>
+<form class="stack card" method="post" enctype="multipart/form-data">
+  <label>Title <input name="title" placeholder="Large pothole near the bus stop" required></label>
+  <label>Category
+    <select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+  <label>Location <input name="location" placeholder="Street, area or landmark" required></label>
+  <label>Details <textarea name="description" rows="4" required></textarea></label>
+  <label>Photo (optional) <input type="file" name="photo" accept="image/*"></label>
+  <button>Submit complaint</button>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My complaints{% endblock %}
+{% block content %}
+<h1>My complaints</h1>
+<p class="lead">Follow each report from submission to resolution.</p>
+{% for c in complaints %}
+{% set step = {'Submitted':1,'In Progress':2,'Resolved':3}[c.status] %}
+<div class="card complaint {{ c.status|replace(' ','') }}">
+  <div class="row"><h3>#{{ c.id }} {{ c.title }}</h3>
+    <span class="badge {{ c.status|replace(' ','') }}">{{ c.status }}</span></div>
+  <div class="meta">{{ c.category }} · {{ c.location }} · {{ c.created_at }}</div>
+  <p>{{ c.description }}</p>
+  <ol class="track">
+    {% for s in ['Submitted','In Progress','Resolved'] %}<li class="{{ 'done' if loop.index <= step }}">{{ s }}</li>{% endfor %}
+  </ol>
+  {% if c.remarks %}<p class="remark"><strong>Official remarks:</strong> {{ c.remarks }}</p>{% endif %}
+  {% if c.photo %}<img src="{{ url_for('static', filename='uploads/' ~ c.photo) }}" alt="Photo for complaint {{ c.id }}">{% endif %}
+</div>
+{% else %}
+<div class="card empty">
+  <p>You haven't reported anything yet.</p>
+  <a class="btn" href="{{ url_for('submit') }}">Report a problem</a>
+</div>
+{% endfor %}
+{% endblock %}

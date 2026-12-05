@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth">
+  <aside>
+    <h2>See a problem in your area? Report it and follow it to a fix.</h2>
+    <ul>
+      <li>Add a photo and location in under a minute</li>
+      <li>Track each complaint from submitted to resolved</li>
+      <li>Read the officials' remarks on your case</li>
+    </ul>
+  </aside>
+  <div class="pane">
+    <h1>Log in</h1>
+    <p class="lead">Welcome back.</p>
+    <form class="stack" method="post">
+      <label>Email <input type="email" name="email" required></label>
+      <label>Password <input type="password" name="password" required></label>
+      <button>Log in</button>
+      <span class="meta">New here? <a href="{{ url_for('register') }}">Create an account</a></span>
+    </form>
+  </div>
+</div>
+{% endblock %}
