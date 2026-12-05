@@ -12,12 +12,15 @@ os.makedirs(UPLOADS, exist_ok=True)
 # Only this account (the owner) can make or remove other admins
 OWNER_EMAIL = "admin@example.com"
 
-# Secret key is generated once and saved in secret.key (not hard-coded in the code)
-if not os.path.exists(KEY_FILE):
-    with open(KEY_FILE, "w") as kf:
-        kf.write(secrets.token_hex(32))
-with open(KEY_FILE) as kf:
-    SECRET = kf.read().strip()
+# Online (Render): the key comes from the SECRET_KEY environment variable.
+# On your laptop: it is generated once and saved in secret.key.
+SECRET = os.environ.get("SECRET_KEY")
+if not SECRET:
+    if not os.path.exists(KEY_FILE):
+        with open(KEY_FILE, "w") as kf:
+            kf.write(secrets.token_hex(32))
+    with open(KEY_FILE) as kf:
+        SECRET = kf.read().strip()
 
 app = Flask(__name__)
 app.secret_key = SECRET
@@ -61,6 +64,10 @@ def init_db():
                     ("Admin", OWNER_EMAIL, generate_password_hash("admin123")))
     con.commit()
     con.close()
+
+
+# Runs on startup both locally and under gunicorn (Render)
+init_db()
 
 
 def login_required(f):
@@ -245,5 +252,4 @@ def set_role(uid):
 
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
